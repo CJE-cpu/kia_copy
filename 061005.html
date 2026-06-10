@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+            list-style: none;
+        }
+        .wrap{
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .slider{
+            display: flex;
+            height: 100%;
+        }
+        .slide{
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+        video{
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            position: absolute;
+        }
+        button{
+            width: 75px;
+            height: 75px;
+            padding: 5px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #333;
+            border: none;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            cursor: pointer;
+        }
+        .prev{
+            left: 20px;
+        }
+        .next{
+            right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="slider">
+            <div class="slide">
+                <video autoplay muted playsinline>
+                    <source src="./mp4/main-hero-1.mp4"/>
+                </video>
+            </div>
+            <div class="slide">
+                <video autoplay muted playsinline>
+                    <source src="./mp4/main-hero-2.mp4"/>
+                </video>
+            </div>
+            <div class="slide">
+                <video autoplay muted playsinline>
+                    <source src="./mp4/main-hero-3.mp4"/>
+                </video>
+            </div>
+        </div>
+        <button class="prev"><img src="./img/prev.png" alt="prev"/></button>
+        <button class="next"><img src="./img/next.png" alt="next"/></button>
+    </div>
+    <script>
+        $(function(){
+            const slider = $(".slider")
+            let index = 1
+            let vwidth = window.innerWidth
+            let vcount = $(".slide").length
+            let slideInterval;
+            let ismove = false
+            let isclick = false
+
+            slider.append($(".slide").eq(0).clone())
+            slider.prepend($(".slide").eq(vcount - 1).clone())
+            // setInterval(function(){
+            //     video[index].pause()
+            //     index++
+            // }, 3000)
+
+            slider.css("marginLeft", -vwidth*index )
+            function moveSlide(){
+                slider.stop().animate({
+                    marginLeft : -vwidth*index
+                }, 500)
+            }
+            setTimeout(function(){
+                if(index >= vcount + 1){
+                    index = 1
+                    slider.css(
+                        "marginLeft", -vwidth*index
+                    )
+                }
+                if(index === 0){
+                    index = vcount
+                    slider.css(
+                        "marginLeft", -vwidth*index
+                    )
+                }
+            }, 500)
+
+            function autoplay(){
+                slideInterval = setInterval(function(){
+                    index++
+                    moveSlide()
+                }, 5000)
+            }
+            $(".next").on("click", function(){
+                if(isclick) return
+                isclick = true
+                clearInterval(slideInterval)
+                index++
+                moveSlide()
+                autoplay()
+                setTimeout(function(){
+                    isclick = false
+                }, 500)
+            })
+
+            $(".prev").on("click", function(){
+                if(isclick) return
+                isclick = true
+                clearInterval(slideInterval)
+                index--
+                moveSlide()
+                autoplay()
+                setTimeout(function(){
+                    isclick = false
+                }, 500)
+            })
+            autoplay()
+        }) 
+    </script>
+</body>
+</html>
